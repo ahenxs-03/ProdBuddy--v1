@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Daily Tracker{% endblock %}</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --text:#1c1f26; --muted:#6b7280; --line:#e5e7eb;
+          --blue:#2563eb; --amber:#d97706; --green:#16a34a; --red:#dc2626; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  .wrap { max-width:640px; margin:0 auto; padding:16px; }
+  header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  header h1 { font-size:1.2rem; margin:0; }
+  header form { margin:0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px; }
+  input[type=text], input[type=password] { width:100%; padding:12px; font-size:16px;
+         border:1px solid var(--line); border-radius:8px; margin-bottom:10px; background:#fff; }
+  button { font:inherit; padding:10px 14px; border:0; border-radius:8px; cursor:pointer;
+           background:#e5e7eb; color:var(--text); min-height:42px; }
+  button.primary { background:var(--blue); color:#fff; }
+  button.start { background:#dbeafe; color:var(--blue); }
+  button.start.on { background:var(--amber); color:#fff; }
+  button.done { background:#dcfce7; color:var(--green); }
+  button.done.on { background:var(--green); color:#fff; }
+  button.danger { background:#fee2e2; color:var(--red); }
+  button.link { background:none; color:var(--muted); padding:6px 8px; min-height:0; }
+  .flash { background:#fef3c7; border:1px solid #fde68a; padding:10px; border-radius:8px; margin-bottom:10px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row form { margin:0; }
+  .grow { flex:1; }
+  .stats { display:flex; gap:8px; margin-bottom:12px; }
+  .stat { flex:1; text-align:center; padding:8px; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+  .stat b { display:block; font-size:1.3rem; }
+  .stat span { color:var(--muted); font-size:.8rem; }
+  .title { font-size:1.05rem; word-break:break-word; margin-bottom:10px; }
+  .task.done .title { text-decoration:line-through; color:var(--muted); }
+  .badge { font-size:.72rem; padding:2px 8px; border-radius:99px; margin-left:6px; vertical-align:middle; }
+  .badge.todo { background:#e5e7eb; color:var(--muted); }
+  .badge.in_progress { background:#fef3c7; color:var(--amber); }
+  .badge.done { background:#dcfce7; color:var(--green); }
+  details { margin-top:8px; }
+  summary { cursor:pointer; color:var(--muted); font-size:.9rem; }
+  a { color:var(--blue); }
+  .center { text-align:center; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  {% if user %}
+  <header>
+    <h1>📋 {{ user.username }}'s tasks</h1>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <button class="link">Log out</button>
+    </form>
+  </header>
+  {% endif %}
+  {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</div>
+</body>
+</html>

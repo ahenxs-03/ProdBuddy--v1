@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Sign up' if mode == 'signup' else 'Log in' }} - Daily Tracker{% endblock %}
+{% block content %}
+<div class="card" style="margin-top:12vh">
+  <h1 style="margin-top:0">📋 Daily Tracker</h1>
+  <p class="center" style="margin-top:-6px">{{ 'Create an account' if mode == 'signup' else 'Welcome back' }}</p>
+  <form method="post" autocomplete="on">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <input type="text" name="username" placeholder="Name" required minlength="3" maxlength="40"
+           autocapitalize="none" autocomplete="username">
+    <input type="password" name="password" placeholder="Password" required minlength="4"
+           autocomplete="{{ 'new-password' if mode == 'signup' else 'current-password' }}">
+    <button class="primary" style="width:100%">{{ 'Sign up' if mode == 'signup' else 'Log in' }}</button>
+  </form>
+  <p class="center" style="margin-bottom:0">
+    {% if mode == 'signup' %}Have an account? <a href="{{ url_for('login') }}">Log in</a>
+    {% else %}New here? <a href="{{ url_for('signup') }}">Sign up</a>{% endif %}
+  </p>
+</div>
+{% endblock %}

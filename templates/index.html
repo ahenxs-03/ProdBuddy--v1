@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="stats">
+  <div class="stat"><b>{{ counts.todo }}</b><span>To do</span></div>
+  <div class="stat"><b>{{ counts.in_progress }}</b><span>In progress</span></div>
+  <div class="stat"><b>{{ counts.done }}</b><span>Done</span></div>
+</div>
+
+<form class="card row" method="post" action="{{ url_for('add') }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <input class="grow" type="text" name="title" placeholder="What are you working on?" maxlength="300" required style="margin:0">
+  <button class="primary">Add</button>
+</form>
+
+{% for t in tasks %}
+<div class="card task {{ 'done' if t.status == 'done' }}">
+  <div class="title">{{ t.title }}
+    <span class="badge {{ t.status }}">{{ {'todo':'To do','in_progress':'In progress','done':'Done'}[t.status] }}</span>
+  </div>
+  <div class="row">
+    <form method="post" action="{{ url_for('start', task_id=t.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <button class="start {{ 'on' if t.status == 'in_progress' }}">
+        {{ '⏸ Pause' if t.status == 'in_progress' else '▶ Start' }}
+      </button>
+    </form>
+    <form method="post" action="{{ url_for('done', task_id=t.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <button class="done {{ 'on' if t.status == 'done' }}">
+        {{ '↩ Reopen' if t.status == 'done' else '✓ Done' }}
+      </button>
+    </form>
+  </div>
+  <details>
+    <summary>Edit / delete</summary>
+    <form class="row" method="post" action="{{ url_for('edit', task_id=t.id) }}" style="margin-top:8px">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <input class="grow" type="text" name="title" value="{{ t.title }}" maxlength="300" required style="margin:0">
+      <button>Save</button>
+    </form>
+    <form method="post" action="{{ url_for('delete', task_id=t.id) }}" style="margin-top:8px"
+          onsubmit="return confirm('Delete this task?')">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <button class="danger">Delete</button>
+    </form>
+  </details>
+</div>
+{% else %}
+<p class="center">No tasks yet. Add your first one above.</p>
+{% endfor %}
+{% endblock %}
