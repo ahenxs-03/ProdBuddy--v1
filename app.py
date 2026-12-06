@@ -14,8 +14,11 @@ app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 db_url = os.environ.get("DATABASE_URL", "sqlite:///tracker.db")
-if db_url.startswith("postgres://"):  # Render/Heroku style URL
-    db_url = db_url.replace("postgres://", "postgresql://", 1)
+# Render gives postgres:// or postgresql://; use the psycopg (v3) driver explicitly
+for prefix in ("postgres://", "postgresql://"):
+    if db_url.startswith(prefix):
+        db_url = "postgresql+psycopg://" + db_url[len(prefix):]
+        break
 app.config["SQLALCHEMY_DATABASE_URI"] = db_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
