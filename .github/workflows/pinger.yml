@@ -1,0 +1,22 @@
+name: Keep ProdBuddy awake
+
+on:
+  schedule:
+    # Every 10 minutes, offset to avoid GitHub's busiest minutes (times are UTC)
+    - cron: "3,13,23,33,43,53 * * * *"
+  workflow_dispatch: # lets you run it manually from the Actions tab
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Ping the app
+        run: |
+          curl --fail --silent --show-error --location \
+            --retry 3 --retry-delay 20 --max-time 90 \
+            --output /dev/null \
+            --write-out "Status %{http_code} in %{time_total}s\n" \
+            https://prodbuddy-v1.onrender.com/
